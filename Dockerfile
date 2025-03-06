@@ -1,6 +1,5 @@
 FROM nvidia/cuda:12.4.1-base-ubuntu22.04
 ENV DEBIAN_FRONTEND noninteractive
-ENV CMDARGS --listen
 
 RUN apt-get update -y && \
 	apt-get install -y curl libgl1 libglib2.0-0 python3-pip python-is-python3 git && \
@@ -24,6 +23,8 @@ WORKDIR /content
 USER user
 
 COPY --chown=user:user . /content/app
-RUN mv /content/app/models /content/app/models.org
 
-CMD [ "sh", "-c", "/content/entrypoint.sh ${CMDARGS}" ]
+# Download and cache default model
+RUN python /content/app/launch.py --download-model-only
+
+CMD [ "python", "/content/app/launch.py", "--listen", "--port=8080" ]
